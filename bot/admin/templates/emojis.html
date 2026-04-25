@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-2xl font-bold">Custom / animated emojis</h1>
+    <p class="text-slate-400 text-sm">Bot messages will render configured emojis as animated (for Premium users) — non-Premium users see the fallback automatically.</p>
+  </div>
+</div>
+
+{% set imported = request.query_params.get("imported") %}
+{% set pack_name = request.query_params.get("pack") %}
+{% set import_err = request.query_params.get("import_err") %}
+{% if imported %}
+<div class="card p-4 mb-4 border-l-4 border-emerald-500 bg-emerald-500/10">
+  <b class="text-emerald-300">✅ Imported {{ imported }} emoji{{ '' if imported == '1' else 's' }}</b>
+  {% if pack_name %}<span class="text-slate-300"> from <b>{{ pack_name }}</b></span>{% endif %}
+  <span class="text-slate-400 text-sm">— smart keywords applied where possible.</span>
+</div>
+{% endif %}
+{% if import_err %}
+<div class="card p-4 mb-4 border-l-4 border-rose-500 bg-rose-500/10">
+  <b class="text-rose-300">⚠️ Import failed:</b>
+  <span class="text-slate-300">{{ import_err }}</span>
+</div>
+{% endif %}
+
+<div class="card p-5 mb-5 border-l-4 border-indigo-500">
+  <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+    <div>
+      <h2 class="text-lg font-semibold">⚡ One-click pack import</h2>
+      <p class="text-slate-400 text-sm">Paste any Telegram emoji-pack link — bot pulls every emoji + ID automatically.</p>
+    </div>
+  </div>
+  <form action="/emojis/import-pack" method="post" class="flex flex-col sm:flex-row gap-3">
+    <input name="pack" placeholder="https://t.me/addemoji/AnimatedEmojies   or just AnimatedEmojies"
+           class="flex-1" required />
+    <button class="btn btn-primary whitespace-nowrap">Fetch & save all</button>
+  </form>
+  <p class="text-slate-500 text-xs mt-2">
+    Supports <code>https://t.me/addemoji/&lt;name&gt;</code> URLs, <code>@name</code> or just the bare pack name.
+    Smart keywords (movie, premium, music, vpn, gift…) are auto-assigned for known emoji characters.
+  </p>
+</div>
+
+<div class="grid md:grid-cols-2 gap-5">
+  <div class="card p-5">
+    <h2 class="text-lg font-semibold mb-4">Add or update mapping</h2>
+    <form action="/emojis/add" method="post" class="space-y-3">
+      <div>
+        <label>Fallback emoji</label>
+        <input name="fallback" placeholder="🏪" maxlength="8" required />
+        <p class="text-slate-500 text-xs mt-1">The same character you sent via <code>/getemoji</code>.</p>
+      </div>
+      <div>
+        <label>Custom emoji ID</label>
+        <input name="custom_id" placeholder="5368324170671202286" required />
+        <p class="text-slate-500 text-xs mt-1">Numeric string received from <code>/getemoji</code>.</p>
+      </div>
+      <div>
+        <label>Keyword <span class="text-slate-500 text-xs">(optional)</span></label>
+        <input name="keyword" placeholder="netflix" />
+        <p class="text-slate-500 text-xs mt-1">If set, any product text containing this word auto-gets this emoji.</p>
+      </div>
+      <div>
+        <label>Label <span class="text-slate-500 text-xs">(optional)</span></label>
+        <input name="label" placeholder="Shop icon" />
+      </div>
+      <button class="btn btn-primary w-full">Save mapping</button>
+    </form>
+  </div>
+
+  <div class="card p-5">
+    <h2 class="text-lg font-semibold mb-3">Two ways to add emojis</h2>
+    <div class="space-y-4 text-sm text-slate-300">
+      <div>
+        <b class="text-emerald-400">A) Auto-save in bot DM (fastest)</b>
+        <ol class="list-decimal list-inside mt-1 space-y-1">
+          <li>Send <code>/getemoji</code> to the bot.</li>
+          <li>Open Premium emoji keyboard, send any animated emojis.</li>
+          <li>Bot <b>auto-saves</b> them with smart keywords. Done.</li>
+          <li>Send <code>/cancel</code> when finished.</li>
+        </ol>
+      </div>
+      <div>
+        <b class="text-indigo-400">B) Pack import (bulk)</b>
+        <ol class="list-decimal list-inside mt-1 space-y-1">
+          <li>Find any emoji pack on Telegram (search "animated emoji").</li>
+          <li>Tap the pack — copy its share link.</li>
+          <li>Paste into the box above & hit <b>Fetch & save all</b>.</li>
+        </ol>
+      </div>
+    </div>
+    <p class="text-slate-400 text-xs mt-3">Free-tier members always see the fallback unicode emoji — nothing breaks.</p>
+  </div>
+</div>
+
+<div class="card p-5 mt-5">
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="text-lg font-semibold">Configured mappings ({{ emojis|length }})</h2>
+  </div>
+  <div class="overflow-x-auto">
+    <table>
+      <thead>
+        <tr>
+          <th>Fallback</th>
+          <th>Custom ID</th>
+          <th>Keyword</th>
+          <th>Label</th>
+          <th>Updated</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in emojis %}
+        <tr>
+          <td class="text-2xl">{{ e.fallback }}</td>
+          <td><code class="break-all">{{ e.custom_id }}</code></td>
+          <td>{% if e.keyword %}<code>{{ e.keyword }}</code>{% else %}<span class="text-slate-500">—</span>{% endif %}</td>
+          <td>{{ e.label or '—' }}</td>
+          <td class="text-slate-400">{{ e.updated_at|dt }}</td>
+          <td>
+            <form action="/emojis/{{ e._id }}/delete" method="post" onsubmit="return confirm('Remove this mapping?')">
+              <button class="btn btn-danger text-xs">Remove</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+        {% if not emojis %}
+        <tr><td colspan="6" class="text-slate-500 text-center py-6">No mappings yet. Use <code>/getemoji</code> in the bot DM or paste a pack link above.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

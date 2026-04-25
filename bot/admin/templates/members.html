@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-semibold">Members <span class="text-slate-500 text-base">({{ total }})</span></h1>
+  <form method="get" class="w-72">
+    <input name="q" value="{{ q }}" placeholder="Search id / username / name" />
+  </form>
+</div>
+
+<div class="card overflow-x-auto">
+  <table>
+    <thead>
+      <tr><th>Telegram ID</th><th>Name</th><th>Username</th><th>Balance</th><th>Orders</th><th>Refs</th><th>Joined</th></tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td><a href="/members/{{ u.telegram_id }}"><code>{{ u.telegram_id }}</code></a></td>
+        <td>{{ u.full_name or '—' }}</td>
+        <td>{% if u.username %}<span class="text-slate-300">@{{ u.username }}</span>{% else %}<span class="text-slate-500">—</span>{% endif %}</td>
+        <td>{{ "%.2f"|format(u.balance or 0) }} {{ CURRENCY }}</td>
+        <td>{{ u.order_count }}</td>
+        <td>{{ u.referrals }}</td>
+        <td class="text-slate-400">{{ u.created_at|dt }}</td>
+      </tr>
+      {% endfor %}
+      {% if not users %}
+      <tr><td colspan="7" class="text-slate-500 text-center py-6">No members found</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

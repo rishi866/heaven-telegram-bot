@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-6">Orders</h1>
+
+<div class="flex flex-wrap gap-2 mb-5">
+  {% set tabs=[('', 'All'),('pending','Pending'),('paid','Paid'),('failed','Failed'),('cancelled','Cancelled')] %}
+  {% for key,label in tabs %}
+    <a href="/orders{% if key %}?st={{ key }}{% endif %}" class="btn {% if current==key %}btn-primary{% else %}btn-ghost{% endif %}">
+      {{ label }}{% if key in counts %} <span class="text-xs opacity-70">({{ counts[key] }})</span>{% endif %}
+    </a>
+  {% endfor %}
+</div>
+
+<div class="card overflow-x-auto">
+  <table>
+    <thead>
+      <tr><th>Ref</th><th>User</th><th>Product</th><th>Qty</th><th>Amount</th><th>Method</th><th>Note</th><th>Status</th><th>When</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for o in orders %}
+      <tr>
+        <td><code>{{ o.order_ref or ('#'~o._id) }}</code></td>
+        <td><a href="/members/{{ o.user_id }}">{{ o.user_id }}</a></td>
+        <td>{{ o.product_name or '—' }}</td>
+        <td>{{ o.quantity or 1 }}</td>
+        <td>{{ "%.2f"|format(o.amount|default(0)|float) }} {{ o.currency or CURRENCY }}</td>
+        <td class="text-slate-400">{{ o.payment_method or '—' }}</td>
+        <td><code class="text-xs">{{ o.payment_note or '—' }}</code></td>
+        <td><span class="badge b-{{ o.status or 'pending' }}">{{ o.status or 'pending' }}</span></td>
+        <td class="text-slate-400">{{ o.created_at|dt }}</td>
+        <td>
+          {% if (o.status or 'pending') in ('pending','failed') %}
+          <form action="/orders/{{ o._id }}/mark-paid" method="post" onsubmit="return confirm('Mark this order as paid and deliver?')">
+            <button class="btn btn-ghost text-xs">Mark paid</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      {% if not orders %}
+      <tr><td colspan="10" class="text-slate-500 text-center py-6">No orders</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

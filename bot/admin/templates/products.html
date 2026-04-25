@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-semibold">Products</h1>
+  <button onclick="document.getElementById('newp').classList.toggle('hidden')" class="btn btn-primary">+ New product</button>
+</div>
+
+<div id="newp" class="card p-5 mb-6 hidden">
+  <h2 class="text-lg font-semibold mb-4">Create product</h2>
+  <form action="/products/new" method="post" class="grid md:grid-cols-2 gap-4">
+    <div><label>Name</label><input name="name" required /></div>
+    <div><label>Base price — 1 unit ({{ CURRENCY }})</label><input name="price" type="number" step="0.01" required /></div>
+    <div>
+      <label>Category</label>
+      <select name="category_id">
+        {% for c in categories %}<option value="{{ c._id }}">{{ c.emoji }} {{ c.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Active</label>
+      <select name="is_active"><option value="1">Yes</option><option value="0">No</option></select>
+    </div>
+    <div class="md:col-span-2"><label>Description</label><textarea name="description" rows="2"></textarea></div>
+    <div class="md:col-span-2">
+      <label>Bulk pricing tiers <span class="text-slate-500 text-xs">(optional — one per line: <code>min-max = unit_price</code>)</span></label>
+      <textarea name="tiers" rows="3" placeholder="2-5 = 28.00&#10;6-20 = 25.00"></textarea>
+    </div>
+    <div class="md:col-span-2"><button class="btn btn-primary">Create</button></div>
+  </form>
+</div>
+
+<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+  {% for p in products %}
+  <a href="/products/{{ p._id }}" class="card p-5 block hover:border-indigo-500 transition">
+    <div class="flex items-start justify-between">
+      <div class="font-semibold text-base">{{ p.name }}</div>
+      <span class="badge {% if p.is_active %}b-paid{% else %}b-cancelled{% endif %}">{% if p.is_active %}active{% else %}hidden{% endif %}</span>
+    </div>
+    <div class="text-slate-400 text-sm mt-1">{{ p.cat_name }}</div>
+    <div class="flex items-end justify-between mt-4">
+      <div>
+        <div class="text-xs text-slate-500 uppercase">Price</div>
+        <div class="font-semibold">{{ "%.2f"|format(p.price) }} {{ CURRENCY }}</div>
+      </div>
+      <div class="text-right">
+        <div class="text-xs text-slate-500 uppercase">Available</div>
+        <div class="font-semibold {% if p.available>0 %}text-emerald-400{% else %}text-rose-400{% endif %}">{{ p.available }}</div>
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+  {% if not products %}
+  <div class="col-span-full text-slate-500 text-center py-10 card">No products yet. Click "New product" above.</div>
+  {% endif %}
+</div>
+{% endblock %}

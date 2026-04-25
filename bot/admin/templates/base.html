@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{% block title %}{{ STORE_NAME }} Admin{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background:#0b1120; color:#e5e7eb; font-family: ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+    .card { background:#111827; border:1px solid #1f2937; border-radius:12px; }
+    .btn { display:inline-flex; align-items:center; gap:.4rem; padding:.5rem .9rem; border-radius:.5rem; font-weight:500; font-size:.875rem; }
+    .btn-primary { background:#4f46e5; color:#fff; } .btn-primary:hover { background:#4338ca; }
+    .btn-danger { background:#dc2626; color:#fff; } .btn-danger:hover { background:#b91c1c; }
+    .btn-ghost { background:#1f2937; color:#e5e7eb; } .btn-ghost:hover { background:#374151; }
+    .badge { display:inline-block; padding:.15rem .55rem; border-radius:999px; font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:.03em; }
+    .b-paid, .b-delivered { background:#064e3b; color:#6ee7b7; }
+    .b-pending { background:#78350f; color:#fcd34d; }
+    .b-failed, .b-expired { background:#7f1d1d; color:#fca5a5; }
+    .b-cancelled { background:#1e293b; color:#94a3b8; }
+    .badge-success { background:#064e3b; color:#6ee7b7; border:none; cursor:pointer; }
+    .badge-info { background:#1e3a8a; color:#93c5fd; border:none; }
+    .badge { background:#1f2937; color:#9ca3af; border:none; cursor:pointer; }
+    input, textarea, select { background:#0f172a; border:1px solid #1f2937; color:#e5e7eb; border-radius:.5rem; padding:.55rem .75rem; width:100%; }
+    input:focus, textarea:focus, select:focus { outline:none; border-color:#4f46e5; }
+    label { display:block; font-size:.8rem; color:#9ca3af; margin-bottom:.35rem; }
+    table { width:100%; border-collapse:collapse; }
+    th { text-align:left; font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:#6b7280; padding:.5rem .75rem; border-bottom:1px solid #1f2937; }
+    td { padding:.7rem .75rem; border-bottom:1px solid #1f2937; font-size:.9rem; }
+    tr:hover td { background:#111827; }
+    a { color:#a5b4fc; }
+    code { background:#0f172a; padding:.1rem .35rem; border-radius:.25rem; font-size:.8rem; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="flex min-h-screen">
+    <aside class="w-60 bg-[#0f172a] border-r border-slate-800 p-5 hidden md:block">
+      <div class="text-xl font-bold mb-6">
+        <span class="text-indigo-400">♦</span> {{ STORE_NAME }}
+      </div>
+      <nav class="space-y-1 text-sm">
+        {% set nav=[('dashboard','/','Dashboard','📊'),
+                    ('members','/members','Members','👥'),
+                    ('products','/products','Products','📦'),
+                    ('coupons','/coupons','Coupons','🎟'),
+                    ('emojis','/emojis','Emojis','🎬'),
+                    ('orders','/orders','Orders','🧾')] %}
+        {% for key,url,label,ic in nav %}
+          <a href="{{ url }}" class="flex items-center gap-2 px-3 py-2 rounded-lg {% if active==key %}bg-indigo-600 text-white{% else %}hover:bg-slate-800 text-slate-300{% endif %}">
+            <span>{{ ic }}</span><span>{{ label }}</span>
+          </a>
+        {% endfor %}
+      </nav>
+    </aside>
+
+    <main class="flex-1 p-6 md:p-8 max-w-7xl">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

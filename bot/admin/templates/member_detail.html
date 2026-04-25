@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4"><a href="/members" class="text-sm">← Back to members</a></div>
+
+<div class="grid md:grid-cols-3 gap-4 mb-6">
+  <div class="card p-5 md:col-span-2">
+    <div class="text-xs text-slate-400 uppercase mb-1">Profile</div>
+    <div class="text-xl font-semibold">{{ u.full_name or '—' }}
+      {% if u.username %}<span class="text-slate-400 text-base font-normal">@{{ u.username }}</span>{% endif %}
+    </div>
+    <div class="text-slate-400 text-sm mt-1">ID <code>{{ u.telegram_id }}</code></div>
+    <div class="text-slate-400 text-sm mt-1">Joined {{ u.created_at|dt }}</div>
+  </div>
+  <div class="card p-5">
+    <div class="text-xs text-slate-400 uppercase">Balance</div>
+    <div class="text-2xl font-semibold">{{ "%.2f"|format(u.balance or 0) }} {{ CURRENCY }}</div>
+    <div class="text-slate-400 text-sm mt-2">Referrals: <b>{{ referrals }}</b></div>
+    <form action="/members/{{ u.telegram_id }}/balance" method="post" class="mt-4 flex gap-2">
+      <input name="delta" type="number" step="0.01" placeholder="± amount" />
+      <button class="btn btn-primary">Adjust</button>
+    </form>
+  </div>
+</div>
+
+<div class="card p-4">
+  <h2 class="text-lg font-semibold mb-3">Orders</h2>
+  <div class="overflow-x-auto">
+    <table>
+      <thead><tr><th>Ref</th><th>Product</th><th>Qty</th><th>Amount</th><th>Method</th><th>Status</th><th>When</th></tr></thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td><code>{{ o.order_ref or ('#'~o._id) }}</code></td>
+          <td>{{ o.product_name or '—' }}</td>
+          <td>{{ o.quantity or 1 }}</td>
+          <td>{{ "%.2f"|format(o.amount|default(0)|float) }} {{ o.currency or CURRENCY }}</td>
+          <td class="text-slate-400">{{ o.payment_method or '—' }}</td>
+          <td><span class="badge b-{{ o.status or 'pending' }}">{{ o.status or 'pending' }}</span></td>
+          <td class="text-slate-400">{{ o.created_at|dt }}</td>
+        </tr>
+        {% endfor %}
+        {% if not orders %}
+        <tr><td colspan="7" class="text-slate-500 text-center py-6">No orders from this member</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

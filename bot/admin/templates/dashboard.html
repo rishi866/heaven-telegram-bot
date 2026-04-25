@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-6">Dashboard</h1>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+  <div class="card p-4">
+    <div class="text-xs text-slate-400 uppercase">Members</div>
+    <div class="text-2xl font-semibold mt-1">{{ total_members }}</div>
+  </div>
+  <div class="card p-4">
+    <div class="text-xs text-slate-400 uppercase">Revenue</div>
+    <div class="text-2xl font-semibold mt-1">{{ "%.2f"|format(revenue) }} <span class="text-sm text-slate-400">{{ CURRENCY }}</span></div>
+  </div>
+  <div class="card p-4">
+    <div class="text-xs text-slate-400 uppercase">Paid orders</div>
+    <div class="text-2xl font-semibold mt-1 text-emerald-400">{{ paid_orders }}</div>
+  </div>
+  <div class="card p-4">
+    <div class="text-xs text-slate-400 uppercase">Pending orders</div>
+    <div class="text-2xl font-semibold mt-1 text-amber-400">{{ pending_orders }}</div>
+  </div>
+  <div class="card p-4">
+    <div class="text-xs text-slate-400 uppercase">Failed</div>
+    <div class="text-2xl font-semibold mt-1 text-rose-400">{{ failed_orders }}</div>
+  </div>
+  <div class="card p-4">
+    <div class="text-xs text-slate-400 uppercase">Total inventory</div>
+    <div class="text-2xl font-semibold mt-1">{{ inv_total }}</div>
+  </div>
+  <div class="card p-4">
+    <div class="text-xs text-slate-400 uppercase">Available creds</div>
+    <div class="text-2xl font-semibold mt-1 text-emerald-400">{{ inv_available }}</div>
+  </div>
+  <div class="card p-4">
+    <div class="text-xs text-slate-400 uppercase">All orders</div>
+    <div class="text-2xl font-semibold mt-1">{{ total_orders }}</div>
+  </div>
+</div>
+
+<div class="card p-4">
+  <h2 class="text-lg font-semibold mb-3">Recent orders</h2>
+  <div class="overflow-x-auto">
+    <table>
+      <thead>
+        <tr><th>Ref</th><th>User</th><th>Product</th><th>Qty</th><th>Amount</th><th>Method</th><th>Status</th><th>When</th></tr>
+      </thead>
+      <tbody>
+        {% for o in recent_orders %}
+        <tr>
+          <td><code>{{ o.order_ref or ('#'~o._id) }}</code></td>
+          <td><a href="/members/{{ o.user_id }}">{{ o.user_id }}</a></td>
+          <td>{{ o.product_name or '—' }}</td>
+          <td>{{ o.quantity or 1 }}</td>
+          <td>{{ "%.2f"|format(o.amount|default(0)|float) }} {{ o.currency or CURRENCY }}</td>
+          <td class="text-slate-400">{{ o.payment_method or '—' }}</td>
+          <td><span class="badge b-{{ o.status or 'pending' }}">{{ o.status or 'pending' }}</span></td>
+          <td class="text-slate-400">{{ o.created_at|dt }}</td>
+        </tr>
+        {% endfor %}
+        {% if not recent_orders %}
+        <tr><td colspan="8" class="text-slate-500 text-center py-6">No orders yet</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
