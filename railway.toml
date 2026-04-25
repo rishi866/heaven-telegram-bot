@@ -1,9 +1,11 @@
+# Docker build avoids Nixpacks Python/runtime.txt mismatches on Railway.
 [build]
-builder = "NIXPACKS"
+builder = "DOCKER"
+dockerfilePath = "Dockerfile"
 
 [deploy]
 startCommand = "python main.py"
 healthcheckPath = "/health"
-healthcheckTimeout = 100
+healthcheckTimeout = 300
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 10
